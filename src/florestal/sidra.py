@@ -92,10 +92,13 @@ def organizar(longo: pd.DataFrame) -> pd.DataFrame:
     return df.sort_values(["ano", "produto", "municipio"]).reset_index(drop=True)
 
 
+CABECALHOS = {"User-Agent": "florestal-ms/1.0 (https://github.com/EstvsBahh/florestal-ms)"}
+
+
 def _get(url: str, tentativas: int = 3, **kwargs):
     for i in range(tentativas):
         try:
-            r = requests.get(url, timeout=90, **kwargs)
+            r = requests.get(url, timeout=90, headers=CABECALHOS, **kwargs)
             r.raise_for_status()
             return r
         except requests.RequestException:
