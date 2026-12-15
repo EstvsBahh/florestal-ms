@@ -74,7 +74,7 @@ else:
 
 st.subheader(f"{produto} · {indicador.lower()} ({unidade})")
 
-serie = dp.groupby("ano", as_index=False)[col].sum()
+serie = dp.groupby("ano", as_index=False)[col].sum(min_count=1)  # ano sem nenhum dado vira vazio, não zero
 do_ano = dp[dp["ano"] == ano].dropna(subset=[col])
 total = float(do_ano[col].sum())
 
@@ -83,11 +83,12 @@ tab_geral, tab_mun, tab_dados = st.tabs(["Visão geral", "Municípios", "Dados"]
 # ---------- visão geral ----------
 with tab_geral:
     anterior = serie.loc[serie["ano"] == ano - 1, col]
-    var_pct = (total / float(anterior.iloc[0]) - 1) * 100 if len(anterior) and anterior.iloc[0] else None
+    ant = float(anterior.iloc[0]) if len(anterior) else None
+    var_pct = (total / ant - 1) * 100 if ant and pd.notna(ant) else None
     produtores = int((do_ano[col] > 0).sum())
     lider = do_ano.sort_values(col, ascending=False).head(1)
 
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3, c4 = st.columns([1, 1, 1.8, 1])
     c1.metric(f"Total em {ano}", fmt(total), f"{var_pct:+.1f}% vs {ano - 1}" if var_pct is not None else None)
     c2.metric("Municípios produtores", produtores)
     if len(lider) and total > 0:
